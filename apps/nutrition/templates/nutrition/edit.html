@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% include "nutrition/nav.html" %}
+{% if kind == 'meal' %}<p>Horário de {{ zone }}. Para começar, <a href="{% url 'nutrition-new' 'food' %}">cadastre alimentos</a>. Fotos não são copiadas para novas refeições.</p>
+{% if action == 'cook' %}<p>Os itens abaixo representam a receita inteira. Ajuste as quantidades para a parte consumida.</p>{% endif %}{% endif %}
+{% if kind == 'portion' %}<p>{{ form.instance.food }} · Informe a equivalência em {{ form.instance.food.get_base_unit_display }}.</p>{% endif %}
+{% if kind == 'plan' %}<p>Escolha um alimento ou uma receita por linha. Para receitas use a unidade do rendimento. Planos não contam como consumo.</p>{% endif %}
+{% include "components/form.html" %}
+{% endblock %}

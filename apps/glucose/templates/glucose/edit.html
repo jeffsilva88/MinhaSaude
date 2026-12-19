@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{% url 'glucose' %}">← Glicemia</a>
+<h1 class="mt-3">{{ title }}</h1>
+<p class="notice">Simulação para desenvolvimento. Use somente dados fictícios.</p>
+{% if setup %}<p>O tipo de diabetes aguarda validação. As informações são declaradas pelo titular.</p>
+{% else %}
+<p>Fuso de {{ zone }}. Apenas uma medição simulada por dia. A data original deve ser preservada nas correções.</p>
+<p>O catálogo de sintomas aguarda validação. A opção pós-prandial depende de uma refeição registrada.</p>
+{% endif %}
+{% include "components/form.html" %}
+{% endblock %}

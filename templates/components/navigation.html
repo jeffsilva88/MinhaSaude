@@ -1,0 +1,23 @@
+<aside id="sidebar">
+{% include 'components/brand.html' %}
+<nav aria-label="Principal">
+<span class="category">Área pessoal</span>
+<a href="{% url 'account' %}" {% if route == 'account' %}aria-current="page"{% endif %}><i data-lucide="layout-grid"></i>Minha conta</a>
+{% if user.role == 'user' %}
+<a href="{% url 'profile' %}" {% if route == 'profile' %}aria-current="page"{% endif %}><i data-lucide="user-round"></i>Perfil de saúde</a>
+<a href="{% url 'metrics' %}" {% if route == "metrics" or route == "metric-new" or route == "metric-correct" %}aria-current="page"{% endif %}><i data-lucide="scale"></i>Peso e medidas</a>
+{% if glucose_simulation %}<a href="{% url 'glucose' %}" {% if route|slice:":7" == "glucose" %}aria-current="page"{% endif %}><i data-lucide="droplet"></i>Glicemia · Simulação</a>{% endif %}
+{% if pressure_simulation %}<a href="{% url 'pressure' %}" {% if route|slice:":8" == "pressure" %}aria-current="page"{% endif %}><i data-lucide="heart-pulse"></i>Pressão · Simulação</a>{% endif %}
+{% if nutrition_simulation %}<a href="{% url 'nutrition' %}" {% if request.path|slice:":18" == "/health/nutrition/" %}aria-current="page"{% endif %}><i data-lucide="utensils"></i>Alimentação</a>{% endif %}
+{% if hydration_simulation %}<a href="{% url 'hydration' %}" {% if route|slice:":9" == "hydration" %}aria-current="page"{% endif %}><i data-lucide="glass-water"></i>Hidratação</a>{% endif %}
+{% if activity_simulation %}<a href="{% url 'activities' %}" {% if route|slice:":5" == "activ" %}aria-current="page"{% endif %}><i data-lucide="bike"></i>Atividade física</a>{% endif %}
+<a href="{% url 'history' %}" {% if route == 'history' %}aria-current="page"{% endif %}><i data-lucide="history"></i>Histórico</a>
+<span class="category">Privacidade</span>
+<a href="{% url 'grants' %}" {% if route == 'grants' %}aria-current="page"{% endif %}><i data-lucide="shield-check"></i>Autorizações</a>
+<a href="{% url 'deletion' %}" {% if route == 'deletion' %}aria-current="page"{% endif %}><i data-lucide="user-minus"></i>Solicitar exclusão</a>
+{% elif user.role == 'admin' %}
+<a href="{% url 'issue' %}" {% if route == 'issue' %}aria-current="page"{% endif %}><i data-lucide="key-round"></i>Recuperar conta</a>
+{% endif %}
+</nav>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="plain"><i data-lucide="log-out"></i>Sair</button></form>
+</aside>

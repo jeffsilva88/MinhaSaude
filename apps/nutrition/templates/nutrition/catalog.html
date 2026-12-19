@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>{% include "nutrition/nav.html" %}
+<a class="primary" href="{% url 'nutrition-new' 'food' %}">Cadastrar alimento</a>
+<form class="filter" method="get"><label for="search">Pesquisar por nome</label><input type="search" id="search" name="q" value="{{ search }}">
+<label><input type="checkbox" name="favorites" value="1" {% if favorites %}checked{% endif %}> Somente favoritos</label><button class="primary">Filtrar</button></form>
+{% for food in foods %}<article class="box">
+<h2>{{ food.name }}</h2><p>{{ food.preparation }} · {{ food.source }} · {{ food.source_version }} · {% if food.owner_id %}Privado{% else %}Compartilhado{% endif %}</p>
+<details><summary>Valores por 100 {{ food.get_base_unit_display }}</summary>
+{% for value in food.values.all %}<div>{{ value.nutrient }} · {{ value.amount_per_100|floatformat:"-6"|default:"—" }}</div>{% endfor %}</details>
+{% if food.density %}<p>Densidade · {{ food.density|floatformat:"-6" }} g/mL</p>{% endif %}
+{% for portion in food.portions.all %}<p>{{ portion.label }} · {{ portion.base_quantity|floatformat:"-6" }} {{ food.get_base_unit_display }}</p>{% endfor %}
+<div class="nutrition-links mt-3">
+<form method="post" action="{% url 'food-action' food.pk 'favorite' %}">{% csrf_token %}<button>{% if food.favorite %}Retirar dos favoritos{% else %}Favoritar{% endif %}</button></form>
+{% if food.owner_id %}<a href="{% url 'portion-new' food.pk %}">Cadastrar porção</a>{% endif %}</div>
+{% if food.moderation_status == "private" %}<details><summary>Propor publicação</summary>
+<p>Envie apenas informações alimentares sem dados pessoais. Nome, preparo, fonte, composição e porções ficarão visíveis a todos após aprovação.</p>
+<form method="post" action="{% url 'food-action' food.pk 'submit' %}">{% csrf_token %}<button class="primary">Enviar para moderação</button></form></details>
+{% elif food.moderation_status == "pending" %}Aguardando moderação.{% endif %}
+</article>{% empty %}<p class="box">Nenhum alimento encontrado.</p>{% endfor %}
+{% if foods.has_previous %}<a href="?q={{ search|urlencode }}&amp;favorites={{ favorites|yesno:'1,0' }}&amp;page={{ foods.previous_page_number }}">Anterior</a>{% endif %}
+{% if foods.has_next %}<a href="?q={{ search|urlencode }}&amp;favorites={{ favorites|yesno:'1,0' }}&amp;page={{ foods.next_page_number }}">Próxima</a>{% endif %}
+{% endblock %}

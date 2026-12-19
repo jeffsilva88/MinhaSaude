@@ -1,0 +1,43 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title|default:"Acesso" }} · Minha Saúde</title>
+<script src="{% static 'theme.js' %}"></script>
+<link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'site.css' %}">
+<script defer src="{% static 'vendor/lucide.min.js' %}"></script>
+<script defer src="{% static 'site.js' %}"></script>
+</head>
+<body>
+<a class="visually-hidden-focusable skip" href="#content">Pular para o conteúdo</a>
+{% with route=request.resolver_match.url_name %}
+<div class="{% if user.is_authenticated %}workspace{% else %}public{% endif %}">
+{% if user.is_authenticated %}{% include 'components/navigation.html' %}{% endif %}
+<div class="panel">
+<header>
+{% if user.is_authenticated %}
+<nav aria-label="Caminho" class="trail"><a href="{% url 'account' %}">Início</a><i data-lucide="chevron-right"></i>{{ title }}</nav>
+{% else %}{% include 'components/brand.html' %}{% endif %}
+<button type="button" class="circle" id="theme" aria-label="Tema escuro" aria-pressed="false"><i data-lucide="moon"></i><i data-lucide="sun"></i></button>
+{% if user.is_authenticated %}
+<details class="notifications"><summary aria-label="Notificações" class="circle"><i data-lucide="bell"></i></summary><p>Notificações ainda indisponíveis.</p></details>
+<span class="avatar" aria-hidden="true">{{ user.full_name|first|upper }}</span><span class="name">{{ user.full_name|truncatechars:28 }}</span>
+{% endif %}
+</header>
+<main id="content" tabindex="-1">
+{% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+{% if hydration_simulation and user.is_authenticated and user.role == "user" and user.health_profile.hydrationreminder.enabled %}
+<div hidden id="water-reminder" role="status" class="notice" data-status="{% url 'hydration-status' %}">Lembrete de hidratação · <a href="{% url 'hydration-new' %}">Registrar água</a>
+<form method="post" action="{% url 'hydration-dismiss' %}">{% csrf_token %}<button class="plain">Dispensar por hoje</button></form></div>
+<script defer src="{% static 'water-reminder.js' %}"></script>
+{% endif %}
+{% block content %}{% endblock %}
+</main>
+{% if not user.is_authenticated %}<footer><i data-lucide="shield-check"></i>Seus dados ficam na rede local</footer>{% endif %}
+</div>
+{% if not user.is_authenticated %}<div class="landscape" aria-hidden="true"></div>{% endif %}
+</div>
+{% endwith %}
+</body></html>

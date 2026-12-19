@@ -1,0 +1,27 @@
+<form method="post" {% if form.is_multipart %}enctype="multipart/form-data"{% endif %} class="entry {% if route == 'profile' %}profile{% endif %}">
+{% csrf_token %}
+{% if form.errors %}<div role="alert" tabindex="-1" class="problem">{{ form.non_field_errors|default:"Confira os campos indicados." }}{% for hidden in form.hidden_fields %}{{ hidden.errors }}{% endfor %}</div>{% endif %}
+{% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+{% for field in form.visible_fields %}
+{% if field.name == "n_energy" %}<h2>Valores por 100 g ou 100 mL</h2><p>Deixe em branco o que a fonte não informa. Use zero somente quando informado.</p>{% endif %}
+<div class="field {{ field.name }}">
+{% if field.use_fieldset %}
+<fieldset><legend class="fs-6">{{ field.label }}</legend>{{ field }}</fieldset>
+{% elif field.field.widget.input_type == 'checkbox' %}
+<label>{{ field }} {{ field.label }}</label>
+{% else %}
+<div class="label-row">{{ field.label_tag }}{% if route == 'login' and field.name == 'password' %}<a href="{% url 'reset' %}">Esqueci minha senha</a>{% endif %}</div>
+<div class="control">
+{% if route == 'login' %}{% if field.name == 'identifier' %}<i data-lucide="user-round"></i>{% else %}<i data-lucide="lock-keyhole"></i>{% endif %}{% endif %}
+{{ field }}
+{% if field.field.widget.input_type == 'password' %}<button class="reveal" type="button" aria-label="Mostrar {{ field.label|lower }}" aria-pressed="false"><i data-lucide="eye"></i><i data-lucide="eye-off"></i></button>{% endif %}
+</div>
+{% endif %}
+{% if field.help_text %}<div class="hint" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>{% endif %}
+{{ field.errors }}
+</div>
+{% endfor %}
+{% if items %}{% include "nutrition/items.html" %}{% endif %}
+<button class="primary" type="submit">{% if route == 'login' %}Entrar{% elif route == 'register' %}Criar conta{% elif route == 'profile' %}Salvar perfil{% elif route == 'deletion' %}Solicitar exclusão{% elif route == 'issue' %}Emitir código{% elif route == 'reset' %}Redefinir senha{% elif kind %}Salvar{% else %}Continuar{% endif %}<i data-lucide="arrow-right"></i></button>
+<span role="status" class="loading" hidden>Processando…</span>
+</form>

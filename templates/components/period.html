@@ -1,0 +1,13 @@
+<nav class="filter" aria-label="Intervalo do relatório">
+{% for key,label in periods.items %}<a href="?period={{ key }}&amp;date={{ anchor|date:'Y-m-d' }}" {% if period == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+<form class="filter" method="get">
+<input type="hidden" name="period" value="{{ period }}">
+<label for="anchor">Data de referência</label>
+<input id="anchor" type="date" name="date" style="width:auto" value="{{ anchor|date:'Y-m-d' }}" required>
+<button class="primary">Consultar</button></form>
+<nav class="filter" aria-label="Navegar no tempo">
+{% if back %}<a href="?period={{ period }}&amp;date={{ back|date:'Y-m-d' }}">← Anterior</a>{% endif %}
+<strong>{{ start|date:"d/m/Y" }}{% if start != finish %} a {{ finish|date:"d/m/Y" }}{% endif %}</strong>
+{% if forward %}<a href="?period={{ period }}&amp;date={{ forward|date:'Y-m-d' }}">Seguinte →</a>{% endif %}
+</nav>

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<h1>Glicemia</h1>
+<p class="notice">Simulação com dados fictícios. Sem classificação clínica, alertas ou recomendações.</p>
+<div class="filter">
+{% if today_record %}<a class="primary" href="{% url 'glucose-correct' today_record.pk %}">Corrigir medição de hoje</a>
+{% else %}<a class="primary" href="{% url 'glucose-new' %}">Registrar glicemia</a>{% endif %}
+<a href="{% url 'glucose-profile' %}">Perfil glicêmico</a></div>
+<section class="box"><h2>Última medição</h2>
+{% if latest %}<strong class="fs-3">{{ latest.glucose_value|floatformat:"-2" }} mg/dL</strong>
+<p>{{ latest.measured_at|date:"d/m/Y H:i:s" }} · {{ zone }} · {{ latest.get_condition_display }} · {{ latest.get_source_display }}</p>
+{% else %}Nenhuma medição registrada.{% endif %}</section>
+<nav class="filter" aria-label="Período">
+<a href="?period=day" {% if period == 'day' %}aria-current="page"{% endif %}>Hoje</a>
+<a href="?period=week" {% if period == 'week' %}aria-current="page"{% endif %}>Esta semana</a>
+<a href="?period=month" {% if period == 'month' %}aria-current="page"{% endif %}>Este mês</a>
+</nav>
+<div class="tiles">
+<section class="box"><h2>Média do período</h2><strong class="fs-3">{{ average|floatformat:2|default:"—" }}</strong> mg/dL
+<p>{{ count }} medições</p></section>
+<section class="box"><h2>Regularidade</h2>
+{% if expected %}{{ regularity|floatformat:1 }}% · {{ count }} de {{ expected }} dias{% else %}Indisponível{% endif %}
+<p class="muted">Dias decorridos no período desde o início do acompanhamento.</p></section></div>
+<section class="box"><h2>Evolução · mg/dL</h2>
+{% if count %}
+<div class="weight-chart"><canvas id="glucose-chart" class="mw-100" role="img" aria-label="Glicemia em mg/dL no período selecionado. Consulte a tabela a seguir."></canvas></div>
+{{ rows|json_script:"glucose-data" }}
+<script defer src="{% static 'vendor/chart.umd.min.js' %}"></script><script defer src="{% static 'glucose.js' %}"></script>
+<details><summary>Tabela diária</summary><table class="table" style="min-width:0"><thead><tr><th>Data</th><th>Glicemia (mg/dL)</th></tr></thead><tbody>
+{% for row in rows %}<tr><th scope="row">{{ row.date|date:"d/m/Y" }}</th><td>{{ row.value|floatformat:"-2"|default:"—" }}</td></tr>{% endfor %}
+</tbody></table></details>
+{% else %}Sem dados no período.{% endif %}</section>
+<div class="tiles">
+<section class="box"><h2>Estatísticas · mg/dL</h2>
+<p>Mínimo · {{ minimum|floatformat:2|default:"—" }}<br>Máximo · {{ maximum|floatformat:2|default:"—" }}<br>Mediana · {{ median|floatformat:2|default:"—" }}<br>Desvio padrão · {{ deviation|floatformat:2|default:"—" }}<br>Coeficiente de variação · {{ cv|floatformat:2|default:"—" }} %</p></section>
+<section class="box"><h2>Médias · mg/dL</h2>{% for label,value in grouped %}<div>{{ label }} · {{ value|floatformat:2|default:"—" }}</div>{% endfor %}</section>
+<section class="box"><h2>Metas individuais</h2>
+{% if classified %}{% for label,value in shares %}<div>{{ label }} · {{ value|floatformat:1 }}%</div>{% endfor %}
+{% else %}Avaliação indisponível.{% endif %}<p>Cobertura · {{ classified }} de {{ count }} medições</p></section></div>
+<section class="box"><h2>Variação das médias</h2>
+<p>Período atual até hoje em relação ao período anterior completo.</p>
+{% for label,value in trends %}<div>{{ label }} · {{ value|floatformat:2|default:"—" }} mg/dL</div>{% endfor %}</section>
+<section class="box"><h2>Histórico completo</h2>
+{% for item in records %}<article class="border-top py-3"><h3 class="fs-6">{{ item.measured_at|date:"d/m/Y H:i:s" }} · {{ item.glucose_value|floatformat:"-2" }} mg/dL</h3>
+<p>{{ item.get_source_display }} · {{ item.get_condition_display }}{% if item.meal_id %} · {{ item.post_meal_minutes|floatformat:"-2" }} min após {{ item.meal.get_meal_type_display }}{% endif %}{% if item.fasting_hours %} · {{ item.fasting_hours }} h{% endif %}{% for symptom in item.symptoms.all %} · {{ symptom.name }}{% endfor %}</p>
+<a href="{% url 'glucose-correct' item.pk %}">Corrigir medição</a></article>{% empty %}Sem registros.{% endfor %}
+{% if records.has_previous %}<a href="?period={{ period }}&amp;page={{ records.previous_page_number }}">Anterior</a>{% endif %}
+{% if records.has_next %}<a href="?period={{ period }}&amp;page={{ records.next_page_number }}">Próxima</a>{% endif %}
+</section>
+{% endblock %}

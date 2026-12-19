@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{% url 'activities' %}">← Atividade física</a>
+<h1 class="mt-3">{{ title }}</h1>
+<p class="notice">Simulação com dados fictícios · {{ zone }}</p>
+{% if kind == "record" %}<p>Registros retroativos são permitidos. Use minutos para a duração e quilômetros para a distância. O gasto energético é opcional e não é calculado pela aplicação.</p>
+{% else %}<p>Escolha sua própria meta. A semana começa na segunda-feira. O progresso inclui todos os registros da semana atual.</p>{% endif %}
+{% include "components/form.html" %}
+{% endblock %}

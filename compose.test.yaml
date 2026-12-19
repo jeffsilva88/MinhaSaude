@@ -1,0 +1,14 @@
+name: minha-saude-test
+services:
+  database:
+    image: postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
+    environment:
+      POSTGRES_USER: tester
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    tmpfs: [/var/lib/postgresql/data]
+    ports: ["127.0.0.1:55432:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "tester"]
+      interval: 2s
+      timeout: 3s
+      retries: 20

@@ -1,0 +1,10 @@
+{% load static %}
+<h2>Itens</h2>
+<p>Informe g, mL ou o nome da porção cadastrada para o alimento. Para excluir uma linha desta versão, marque a caixa de remoção.</p>
+{{ items.management_form }}{{ items.non_form_errors }}
+<div id="lines">
+{% for item in items %}<fieldset><legend>Item {{ forloop.counter }}</legend>{{ item.as_div }}</fieldset>{% endfor %}
+</div>
+<template id="line-template"><fieldset><legend>Novo item</legend>{{ items.empty_form.as_div }}</fieldset></template>
+<button class="plain" type="button" id="add-line">+ Adicionar item</button>
+<script defer src="{% static 'nutrition.js' %}"></script>

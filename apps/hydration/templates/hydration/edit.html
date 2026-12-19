@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{% url 'hydration' %}">← Hidratação</a>
+<h1 class="mt-3">{{ title }}</h1>
+<p class="notice">Simulação com dados fictícios · Fuso de {{ zone }}</p>
+{% if kind == 'record' %}<p>Informe o volume em mililitros. Você pode registrar um consumo anterior.</p>
+{% elif kind == 'goal' %}<p>Escolha sua própria meta. A alteração vale a partir de agora e mantém as versões anteriores.</p>
+{% else %}<p>O lembrete aparece nas páginas autenticadas abertas a partir do horário escolhido. Você pode dispensá-lo até o dia seguinte. Não há envio externo.</p>{% endif %}
+{% include 'components/form.html' %}
+{% endblock %}

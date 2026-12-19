@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+<h1>Hidratação</h1><a class="primary" href="{% url 'hydration-new' %}"><i data-lucide="plus"></i>Registrar água</a>
+</div>
+<p class="muted">Simulação · Registro manual · {{ zone }}{% if latest %} · Último consumo em {{ latest.consumed_at|date:"d/m/Y H:i:s" }}{% endif %}</p>
+<div class="tiles">
+<section class="box"><h2>Hoje</h2>
+{% if today != None %}<strong class="fs-3">{{ today|floatformat:"-3" }} mL</strong>{% else %}Nenhum registro hoje.{% endif %}
+{% if progress != None %}<progress class="w-100" max="100" value="{{ bar|floatformat:'2u' }}" aria-label="Progresso diário"></progress><p>{{ progress|floatformat:1 }}% da meta</p>{% endif %}</section>
+<section class="box"><h2>Meta diária</h2>
+<p>{% if goal %}{{ goal.target|floatformat:"-3" }} mL{% else %}Não definida{% endif %}</p>
+<a href="{% url 'hydration-goal' %}">{% if goal %}Alterar meta{% else %}Definir meta{% endif %}</a></section>
+<section class="box"><h2>Lembrete diário</h2>
+<p>{% if reminder %}Ativo às {{ reminder.local_time|time:"H:i" }}{% else %}Desativado{% endif %}</p>
+<a href="{% url 'hydration-reminder' %}">Configurar lembrete</a></section>
+</div>
+<section class="box">
+<h2>Consumo de água</h2>
+{% include "components/period.html" %}
+{% if observed %}
+<p><strong>{{ total|floatformat:"-3" }} mL</strong> no período · Média de {{ average|floatformat:"-3" }} mL em {{ observed }} dia(s) com registro.</p>
+<div class="weight-chart"><canvas id="water-chart" class="mw-100" role="img" aria-label="Consumo de água em mililitros no período escolhido. Tabela disponível abaixo."></canvas></div>
+{{ rows|json_script:"water-data" }}
+<script defer src="{% static 'vendor/chart.umd.min.js' %}"></script><script defer src="{% static 'hydration.js' %}"></script>
+<details><summary>Tabela de consumo</summary>
+<table class="table" style="min-width:0"><thead><tr><th>{% if period == 'year' %}Mês{% else %}Dia{% endif %}</th><th>Volume (mL)</th></tr></thead><tbody>
+{% for row in rows %}<tr><th scope="row">{{ row.label }}</th><td>{{ row.volume|floatformat:"-3"|default:"—" }}</td></tr>{% endfor %}</tbody></table></details>
+{% else %}<p>Nenhum consumo registrado neste período.</p>{% endif %}
+<p class="muted mt-3">Período anterior completo · {{ previous|floatformat:"-3"|default:"—" }} mL<br>Diferença · {{ change|floatformat:"-3"|default:"—" }} mL</p>
+</section>
+<section class="box"><h2>Registros no período</h2>
+{% for item in records %}
+<article class="border-top py-3 d-flex flex-wrap justify-content-between gap-2">
+<span>{{ item.consumed_at|date:"d/m/Y H:i:s" }}</span><strong>{{ item.volume_ml|floatformat:"-3" }} mL</strong>
+<a href="{% url 'hydration-correct' item.pk %}">Corrigir registro</a></article>
+{% empty %}<p>Sem registros.</p>{% endfor %}
+{% if records.has_previous %}<a href="?period={{ period }}&amp;date={{ anchor|date:'Y-m-d' }}&amp;page={{ records.previous_page_number }}">Anterior</a>{% endif %}
+{% if records.has_next %}<a href="?period={{ period }}&amp;date={{ anchor|date:'Y-m-d' }}&amp;page={{ records.next_page_number }}">Próxima</a>{% endif %}
+</section>
+{% if goals %}<details class="box"><summary>Histórico de metas</summary>
+{% for item in goals %}<p>{{ item.target|floatformat:"-3" }} mL · {{ item.effective_from|date:"d/m/Y H:i:s" }} {% if item.effective_until %}até {{ item.effective_until|date:"d/m/Y H:i:s" }}{% else %}· Ativa{% endif %}</p>{% endfor %}</details>{% endif %}
+{% endblock %}

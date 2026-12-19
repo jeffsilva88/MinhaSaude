@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{% url 'pressure' %}">← Pressão arterial</a>
+<h1 class="mt-3">{{ title }}</h1>
+<p class="notice">Simulação com dados fictícios. Não use para avaliar sintomas ou acompanhar uma emergência.</p>
+{% if not setup %}<p>Horário de {{ zone }}. Escolha manhã ou noite. Uma leitura por período na data de hoje. Correções preservam o dia original.</p>{% endif %}
+{% include "components/form.html" %}
+{% endblock %}

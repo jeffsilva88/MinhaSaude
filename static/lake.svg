@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7cc6c7"/><stop offset=".36" stop-color="#f9e3bf"/><stop offset=".56" stop-color="#ffba86"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#ffda9d"/><stop offset=".28" stop-color="#9ecebe"/><stop offset="1" stop-color="#218588"/></linearGradient>
+<linearGradient id="mount" x2=".2" y2="1"><stop stop-color="#3e9295"/><stop offset="1" stop-color="#8fbeb0"/></linearGradient>
+<linearGradient id="shore" x2="0" y2="1"><stop stop-color="#116b71"/><stop offset="1" stop-color="#084047"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#fff4ac"/><stop offset="1" stop-color="#ffdf95" stop-opacity="0"/></radialGradient>
+<path id="tree" d="M0 0l-4 17 2-1-6 17 4-2-8 16 5-2-10 19 7-3-12 22 9-5-14 21 25-3v10h4V96l23 2-11-18 6 2-11-21 7 3-9-20 5 3-8-17 4 3-6-18 2 2Z"/>
+<g id="wood"><use href="#tree" transform="scale(.55 .75)"/><use href="#tree" transform="translate(18 -18) scale(.67 .96)"/><use href="#tree" transform="translate(35 13) scale(.6 .7)"/><use href="#tree" transform="translate(52 -7) scale(.7 .9)"/><use href="#tree" transform="translate(72 -29) scale(.8 1.15)"/></g>
+<path id="bird" d="M0 0q12-2 18 8Q21-4 36-8Q24 0 19 13Z"/>
+<filter id="grain"><feTurbulence baseFrequency=".58" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<path fill="url(#sky)" d="M0 0h800v1000H0z"/>
+<circle cx="476" cy="370" r="275" fill="url(#glow)"/>
+<circle cx="476" cy="370" r="99" fill="#fff8d8"/>
+<g fill="#fff6dd" opacity=".52"><path d="M0 205q85-5 121 12l51 4 39 10 128 7H0zM800 282q-75-22-136 4l-37 4-27 7-91 6h291zM0 340l243 8 98 11H0z"/></g>
+<g fill="#245b61"><use href="#bird" transform="translate(242 215) rotate(-9)"/><use href="#bird" transform="translate(303 182) scale(.65)"/><use href="#bird" transform="translate(319 235) scale(.5)"/></g>
+<path fill="#e6ae8c" d="M0 350l170 60 95-20 50 9 37-4 108 41 77-41 28 4 77-42 73 9 85-58v256H0z"/>
+<path fill="#b7b6a2" d="M0 390l200 21 152 60 125-17 66-29 50-6 102-56 41 7 64-34v244H0z"/>
+<path fill="url(#mount)" d="M0 281l47 23 15-3 109 54 53 17 79 68 34 8 90 58 68-10 114-54 63-9 128-63v220H0z"/>
+<path fill="#51999a" d="M800 378Q653 458 629 461t-110 63l-133 37h414z"/>
+<path fill="#267e83" d="M0 360q138 54 194 101t151 67l83 30H0z"/>
+<path fill="url(#water)" d="M0 554h800v446H0z"/>
+<path fill="#ffebba" d="M388 560h192l-120 10 102 7-131 6 98 8-56 4 82 6-152 7 91 4-62 7 97 8-68 5 41 7-72 8 58 3-34 6 51 9-99 5 54 6-28 7 56 6-47 4 25 5-50 9 68 3-59 6 17 7-39 6 58 5-51 7 30 4-15 12 1 25-41-50z" opacity=".74"/>
+<path fill="#539797" opacity=".55" d="M0 566l389 8-260 25 168 4-197 42 208 18-308 99zM800 548l-267 18 147 14-117 15 150 12-190 50 277 54z"/>
+<g fill="#236f73"><use href="#wood" transform="translate(635 528) scale(.45)"/><use href="#wood" transform="translate(670 510) scale(.7)"/><use href="#wood" transform="translate(722 474)"/><path d="M800 503l-161 48-117 11 278 4z"/></g>
+<g fill="#165f65"><use href="#wood" transform="translate(226 538) scale(.46)"/><use href="#wood" transform="translate(174 524) scale(.65)"/><use href="#wood" transform="translate(103 494)"/><use href="#wood" transform="translate(-12 421) scale(1.6)"/><path d="M0 493l217 69 150 17L0 599z"/></g>
+<path stroke="#ffefd0" stroke-width="2" opacity=".7" d="M166 625h134m-172 10h63m364-18h92M218 715h150m-66-9h39m146 52h78m-199 40h154m-171 12h45"/>
+<g fill="url(#shore)"><path d="M800 621Q683 684 620 743t-201 59l381 90z"/><use href="#wood" transform="translate(568 720) scale(.86)"/><use href="#wood" transform="translate(641 628) scale(1.4)"/><use href="#wood" transform="translate(742 528) scale(2)"/></g>
+<g fill="#094c53"><path d="M0 667q143 53 246 138t391 136l163 59H0z"/><use href="#wood" transform="translate(183 733) scale(1.55)"/><use href="#wood" transform="translate(62 647) scale(1.86)"/><use href="#tree" transform="translate(68 432) scale(3.7)"/></g>
+<g fill="#05383f"><path d="M800 724Q565 862 460 892T0 1000h800z"/><use href="#wood" transform="translate(533 771) scale(1.7)"/><use href="#tree" transform="translate(714 504) scale(4.3)"/><use href="#tree" transform="translate(783 396) scale(5.6)"/><use href="#wood" transform="translate(-20 709) scale(3.2)"/></g>
+<path fill="#fff" filter="url(#grain)" opacity=".12" d="M0 0h800v1000H0z"/>
+</svg>

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{% url 'metrics' %}">← Peso e medidas</a>
+<h1 class="mt-3">{{ title }}</h1>
+{% if kind == 'schedule' %}<p>Escolha quantos dias por semana deseja registrar o peso. Você pode se pesar livremente.</p>
+{% else %}<p>Horário de {{ zone }}. Registros anteriores são permitidos.</p>{% endif %}
+{% if kind == 'composition' or kind == 'measurements' %}<p>Preencha somente os valores medidos. Deixe os demais campos em branco.</p>{% endif %}
+{% if kind == 'composition' %}<p>Gordura visceral indisponível até a validação da unidade.</p>{% endif %}
+{% include "components/form.html" %}
+{% endblock %}

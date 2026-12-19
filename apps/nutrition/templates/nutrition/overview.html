@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Alimentação</h1>{% include "nutrition/nav.html" %}
+<a class="primary" href="{% url 'nutrition-new' 'meal' %}">Registrar refeição</a>
+<nav class="filter" aria-label="Período">
+<a href="?period=day" {% if period == "day" %}aria-current="page"{% endif %}>Hoje</a>
+<a href="?period=week" {% if period == "week" %}aria-current="page"{% endif %}>Esta semana</a>
+<a href="?period=month" {% if period == "month" %}aria-current="page"{% endif %}>Este mês</a>
+<a href="?period=year" {% if period == "year" %}aria-current="page"{% endif %}>Este ano</a>
+</nav>
+<section class="box"><h2>Consumo registrado</h2>
+{% if totals %}<p>Totais parciais incluem somente itens com valor informado. O traço indica dado ausente.</p>
+<div class="table-responsive" tabindex="0" role="region" aria-label="Nutrientes">
+<table class="table"><thead><tr><th>Nutriente</th><th>Quantidade</th><th>Cobertura</th></tr></thead>
+<tbody>{% for row in totals %}<tr><th scope="row">{{ row.name }}</th><td>{{ row.amount|floatformat:"-6"|default:"—" }} {{ row.unit }}</td><td>{% if not row.known %}Sem dados{% elif row.partial %}Parcial{% else %}Completa{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}Sem refeições no período. <a href="{% url 'food-catalog' %}">Consultar alimentos</a>{% endif %}</section>
+<section class="box"><h2>Consumo e peso</h2><p>Energia informada e última pesagem de cada dia. A comparação não indica causalidade.</p>
+<div class="table-responsive" tabindex="0" role="region" aria-label="Consumo e peso">
+<table class="table"><thead><tr><th>Data</th><th>Energia (kcal)</th><th>Peso (kg)</th></tr></thead>
+<tbody>{% for day,energy,weight in comparison %}<tr><th scope="row">{{ day|date:"d/m/Y" }}</th><td>{{ energy.amount|floatformat:"-6"|default:"—" }}{% if energy.partial and energy.known %} · Parcial{% endif %}</td><td>{{ weight|floatformat:"-3"|default:"—" }}</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="box"><h2>Histórico completo · {{ zone }}</h2>
+{% for meal in records %}<article class="border-top py-3"><h3 class="fs-6">{{ meal.get_meal_type_display }} · {{ meal.consumed_at|date:"d/m/Y H:i:s" }}</h3>
+{% for item in meal.current %}<p>{{ item.nutrient_snapshot.name }} · {{ item.quantity|floatformat:"-6" }} {{ item.unit }} · {{ item.nutrient_snapshot.source }} ({{ item.source_version }})</p>{% endfor %}
+{% if meal.hunger %}<p>Fome · {{ meal.hunger }}</p>{% endif %}{% if meal.satiety %}<p>Saciedade · {{ meal.satiety }}</p>{% endif %}
+<div class="nutrition-links"><a href="{% url 'meal-copy' meal.pk %}">Copiar e ajustar</a><a href="{% url 'meal-correct' meal.pk %}">Corrigir</a>
+{% if meal.has_photo %}<a href="{% url 'meal-photo' meal.pk %}">Foto privada</a>{% endif %}</div></article>
+{% empty %}Nenhuma refeição registrada.{% endfor %}
+{% if records.has_previous %}<a href="?period={{ period }}&amp;page={{ records.previous_page_number }}">Anterior</a>{% endif %}
+{% if records.has_next %}<a href="?period={{ period }}&amp;page={{ records.next_page_number }}">Próxima</a>{% endif %}</section>
+{% endblock %}

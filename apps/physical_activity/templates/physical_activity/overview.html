@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+<h1>Atividade física</h1>
+<a class="primary" href="{% url 'activity-new' %}"><i data-lucide="plus"></i>Registrar atividade</a>
+</div>
+<p class="muted">Simulação · {{ zone }}{% if latest %} · Última atividade em {{ latest.started_at|date:"d/m/Y H:i:s" }}{% endif %}</p>
+<h2>Esta semana</h2>
+<div class="tiles">
+{% for card in cards %}<section class="box">
+<h3 class="fs-6">{{ card.label }}</h3>
+<p><strong class="fs-3">{{ card.value|floatformat:"-3"|default:"—" }}</strong>{% if card.goal %} de {{ card.goal.target|floatformat:"-3" }}{% else %} · Sem meta{% endif %}</p>
+{% if card.progress != None %}<progress class="w-100" aria-label="{{ card.label }}" max="100" value="{{ card.bar|floatformat:'2u' }}"></progress>
+<p>{{ card.progress|floatformat:1 }}% da meta</p>{% endif %}
+<a href="{% url 'activity-goal' card.key %}">{% if card.goal %}Alterar{% else %}Definir{% endif %} meta de {% if card.key == 'frequency' %}frequência{% else %}duração{% endif %}</a>
+</section>{% endfor %}
+</div>
+<section class="box">
+<h2>Evolução da duração</h2>
+{% include "components/period.html" %}
+{% if summary.count %}
+<p><strong>{{ summary.minutes|floatformat:"-3" }} min</strong> · {{ summary.count }} atividade(s) em {{ summary.days }} dia(s)</p>
+<div class="weight-chart"><canvas id="activity-chart" class="mw-100" role="img" aria-label="Duração das atividades em minutos no período selecionado. Tabela disponível a seguir."></canvas></div>
+{{ rows|json_script:"activity-data" }}
+<script defer src="{% static 'vendor/chart.umd.min.js' %}"></script><script defer src="{% static 'activity.js' %}"></script>
+<details><summary>Tabela de duração</summary>
+<table class="table" style="min-width:0"><thead><tr><th>{% if period == "year" %}Mês{% else %}Dia{% endif %}</th><th>Atividades</th><th>Minutos</th></tr></thead>
+<tbody>{% for row in rows %}<tr><th scope="row">{{ row.label }}</th><td>{{ row.sessions|default_if_none:"—" }}</td><td>{{ row.minutes|floatformat:"-3"|default:"—" }}</td></tr>{% endfor %}</tbody></table></details>
+{% else %}<p>Nenhuma atividade registrada neste período.</p>{% endif %}
+<p class="muted mt-3">Período anterior completo · {{ previous|floatformat:"-3"|default:"—" }} min<br>Diferença · {{ change|floatformat:"-3"|default:"—" }} min</p>
+</section>
+<div class="tiles">
+<section class="box"><h2>Distância</h2>
+<p>{{ summary.distance|floatformat:"-3"|default:"—" }} km</p>
+<span class="muted">{{ summary.distance_count }} de {{ summary.count }} atividades com distância</span></section>
+<section class="box"><h2>Gasto energético</h2>
+<p>Informado · {{ summary.reported|floatformat:"-3"|default:"—" }} kcal<br>Estimado · {{ summary.estimated|floatformat:"-3"|default:"—" }} kcal</p>
+<span class="muted">{{ summary.energy_count }} de {{ summary.count }} atividades com gasto registrado</span></section>
+</div>
+<section class="box"><h2>Registros do período</h2>
+{% for item in records %}
+<article class="border-top py-3">
+<h3 class="fs-5">{{ item.type }}</h3>
+<p>{{ item.started_at|date:"d/m/Y H:i:s" }} · {{ item.duration_min|floatformat:"-3" }} min · Intensidade {{ item.get_intensity_display|lower }}
+{% if item.distance_km %} · {{ item.distance_km|floatformat:"-3" }} km{% endif %}</p>
+{% if item.energy_kcal %}<p>Energia {{ item.get_energy_kind_display|lower }} · {{ item.energy_kcal|floatformat:"-3" }} kcal · Fonte: {{ item.energy_source }}</p>{% endif %}
+<a href="{% url 'activity-correct' item.pk %}">Corrigir atividade</a>
+</article>
+{% empty %}<p>Sem registros.</p>{% endfor %}
+{% if records.has_previous %}<a href="?period={{ period }}&amp;date={{ anchor|date:'Y-m-d' }}&amp;page={{ records.previous_page_number }}">Anterior</a>{% endif %}
+{% if records.has_next %}<a href="?period={{ period }}&amp;date={{ anchor|date:'Y-m-d' }}&amp;page={{ records.next_page_number }}">Próxima</a>{% endif %}
+</section>
+{% if goals %}<details class="box"><summary>Histórico de metas semanais</summary>
+{% for item in goals %}<p>{{ item.target|floatformat:"-3" }} {% if item.unit == 'days' %}dias{% else %}min{% endif %} · {{ item.effective_from|date:"d/m/Y H:i:s" }} {% if item.effective_until %}até {{ item.effective_until|date:"d/m/Y H:i:s" }}{% else %}· Ativa{% endif %}</p>{% endfor %}</details>{% endif %}
+{% endblock %}

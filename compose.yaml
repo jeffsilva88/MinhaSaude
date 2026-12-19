@@ -1,0 +1,47 @@
+name: minha-saude-dev
+services:
+  db:
+    image: postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?}
+      APP_USER: ${POSTGRES_USER:?}
+      APP_PASSWORD: ${POSTGRES_PASSWORD:?}
+      APP_DB: ${POSTGRES_DB:?}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./infrastructure/init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+    networks: [private]
+  web:
+    build: .
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.development
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}
+      AUDIT_KEY: ${AUDIT_KEY:?}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-False}
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:8000:8000"]
+    networks: [private, frontend]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz/',timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+networks:
+  private:
+    internal: true
+  frontend: {}
+volumes:
+  data: {}

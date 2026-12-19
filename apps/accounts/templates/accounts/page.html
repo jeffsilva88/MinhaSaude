@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if route == 'login' and form %}
+<h1>Boas-vindas!</h1>
+<p class="intro">Entre para acompanhar sua saúde.</p>
+{% else %}<h1>{{ title }}</h1>{% endif %}
+{% if route == 'history' %}{% include 'components/history.html' %}{% endif %}
+{% if account %}
+<p class="intro">{{ user.full_name }} · {{ user.get_role_display }}</p>
+{% if user.role == 'user' %}
+<div class="tiles">
+<a class="box" href="{% url 'profile' %}"><i data-lucide="contact"></i><h2>Perfil de saúde</h2>Consulte seus dados e objetivos.</a>
+<a class="box" href="{% url 'history' %}"><i data-lucide="history"></i><h2>Histórico</h2>Confira as alterações do perfil.</a>
+<a class="box" href="{% url 'grants' %}"><i data-lucide="shield-check"></i><h2>Autorizações</h2>Gerencie o acesso profissional.</a>
+</div>{% endif %}
+{% endif %}
+{% if recovery %}<p>Solicite um código ao administrador após confirmar sua identidade. Se já criou o perfil, tenha sua chave de recuperação em mãos.</p>{% endif %}
+{% if recovery_key %}<div class="box">Copie a chave agora e guarde em local privado. Ela só aparece uma vez. Sem ela, o código do administrador não recupera sua conta. Não a entregue a terceiros.<code>{{ recovery_key }}</code></div>{% endif %}
+{% if code %}<div class="box">Entregue somente ao titular verificado por canal privado. Uso único, válido por 15 minutos.<code>{{ code }}</code></div>{% endif %}
+{% if disabled %}<p class="box">Novas autorizações aguardam validação.</p>{% endif %}
+{% if form %}{% include 'components/form.html' %}{% endif %}
+{% for grant in grants %}
+<form class="box" method="post" action="{% url 'revoke' grant.pk %}">{% csrf_token %}
+<p>{{ grant.professional.username }} · {{ grant.scope }} · {{ grant.expires_at }}</p>
+<button class="primary">Revogar acesso</button></form>
+{% endfor %}
+{% if route == 'login' %}<p class="switch">Ainda não tem conta? <a href="{% url 'register' %}">Criar conta</a></p>
+{% elif route == 'register' or route == 'reset' %}<p class="switch"><a href="{% url 'login' %}">Voltar para entrar</a></p>{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+from .base import *  # noqa: F403
+from .base import ALLOWED_HOSTS, DATABASES
+
+ALLOWED_HOSTS = [*ALLOWED_HOSTS, "testserver"]
+DATABASES["default"]["TEST"] = {"NAME": "test_minha_saude"}
+GLUCOSE_SIMULATION = True
+PRESSURE_SIMULATION = True
+NUTRITION_SIMULATION = True
+HYDRATION_SIMULATION = True
+ACTIVITY_SIMULATION = True

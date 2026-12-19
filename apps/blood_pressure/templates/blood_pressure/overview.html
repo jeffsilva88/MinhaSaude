@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<h1>Pressão arterial</h1>
+<p class="notice">Simulação com dados fictícios. Sem alertas ou avaliação clínica de sintomas.</p>
+<div class="filter"><a href="{% url 'pressure-new' %}" class="primary"><i data-lucide="plus"></i>Nova medição</a>
+<a href="{% url 'pressure-profile' %}">Perfil de pressão arterial</a><a href="#records">Histórico</a></div>
+{% if latest %}
+<p class="muted">Última medição · {{ latest.measured_at|date:"d/m/Y H:i:s" }} · {{ zone }} · {{ latest.get_source_display }}</p>
+<div class="tiles">
+<section class="box"><h2>Pressão arterial</h2><strong class="fs-3">{{ latest.systolic }}/{{ latest.diastolic }}</strong> mmHg
+{% if latest.needs_review %}<p>Confira a ordem e os valores de PAS e PAD.</p>{% endif %}</section>
+<section class="box"><h2>Pulso</h2><strong class="fs-3">{{ latest.heart_rate }}</strong> bpm</section>
+<section class="box"><h2>Valores calculados</h2>Pressão de pulso · {{ latest.pulse_pressure }} mmHg<br>PAM estimada · {{ latest.estimated_mean|floatformat:2 }} mmHg</section>
+</div>
+{% else %}<p class="box">Nenhuma medição registrada.</p>{% endif %}
+<nav class="filter" aria-label="Período">
+<a href="?period=day" {% if period == 'day' %}aria-current="page"{% endif %}>Hoje</a>
+<a href="?period=week" {% if period == 'week' %}aria-current="page"{% endif %}>Esta semana</a>
+<a href="?period=month" {% if period == 'month' %}aria-current="page"{% endif %}>Este mês</a>
+</nav>
+<section class="box"><h2>Referências diárias</h2>
+<p>Última pressão e última pesagem de cada dia. Os horários podem diferir. A comparação não indica causalidade.</p>
+{% if count %}
+<div class="weight-chart"><canvas id="pressure-chart" class="mw-100" role="img" aria-label="Pressão sistólica e diastólica em mmHg no período selecionado. Veja a tabela abaixo."></canvas></div>
+{{ rows|json_script:"pressure-data" }}
+<script defer src="{% static 'vendor/chart.umd.min.js' %}"></script><script defer src="{% static 'pressure.js' %}"></script>
+{% else %}<p>Nenhuma leitura de pressão no período.</p>{% endif %}
+<details><summary>Tabela diária de pressão, pulso e peso</summary>
+<div class="table-responsive" role="region" tabindex="0" aria-label="Referências diárias">
+<table class="table"><thead><tr><th>Data</th><th>PAS (mmHg)</th><th>PAD (mmHg)</th><th>Pulso (bpm)</th><th>Peso (kg)</th></tr></thead>
+<tbody>{% for row in rows reversed %}<tr><th scope="row">{{ row.date|date:"d/m/Y" }}</th><td>{{ row.systolic|default_if_none:"—" }}</td><td>{{ row.diastolic|default_if_none:"—" }}</td><td>{{ row.heart_rate|default_if_none:"—" }}</td><td>{{ row.weight|floatformat:"-3"|default:"—" }}</td></tr>{% endfor %}</tbody></table></div></details></section>
+<section class="box"><h2>Estatísticas do período</h2>
+<p>{{ count }} medições · {{ daily_count }} referências diárias</p>
+<div class="table-responsive" role="region" tabindex="0" aria-label="Estatísticas do período">
+<table class="table" style="min-width:800px"><thead><tr><th>Indicador</th><th>Média geral</th><th>Média das referências</th><th>Mínimo</th><th>Máximo</th><th>Mediana</th><th>Desvio padrão</th><th>CV (%)</th></tr></thead>
+<tbody>{% for label,stats,daily in indicators %}<tr><th scope="row">{{ label }}</th><td>{{ stats.average|floatformat:2|default:"—" }}</td><td>{{ daily|floatformat:2|default:"—" }}</td><td>{{ stats.minimum|default_if_none:"—" }}</td><td>{{ stats.maximum|default_if_none:"—" }}</td><td>{{ stats.median|floatformat:"-1"|default:"—" }}</td><td>{{ stats.deviation|floatformat:2|default:"—" }}</td><td>{{ stats.cv|floatformat:2|default:"—" }}</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">PAS é a pressão sistólica e PAD é a diastólica. CV é o coeficiente de variação. Apenas a média das referências usa uma leitura por dia.</p>
+</section>
+<div class="tiles">
+<section class="box"><h2>Regularidade</h2>
+{% if expected %}{{ regularity|floatformat:1 }}% · {{ completed }} de {{ expected }} períodos{% else %}Indisponível{% endif %}
+<p class="muted">Somente dias completos desde o início do acompanhamento no período escolhido. Hoje ainda não conta.</p></section>
+<section class="box"><h2>Metas individuais</h2>
+{% if classified %}{% for label,value in shares.items %}<div>{{ label }} · {{ value|floatformat:1 }}%</div>{% endfor %}
+{% else %}Avaliação indisponível.{% endif %}<p>Cobertura · {{ classified }} de {{ count }} medições</p></section></div>
+<section class="box"><h2>Variação das médias</h2><p>Todas as leituras do período atual em relação ao anterior completo, em mmHg.</p>
+{% for label,top,bottom in trends %}<div>{{ label }} · PAS {{ top|floatformat:2|default:"—" }} · PAD {{ bottom|floatformat:2|default:"—" }}</div>{% endfor %}</section>
+<section class="box" id="records"><h2>Histórico completo</h2>
+{% for item in records %}<article class="border-top py-3">
+<h3 class="fs-6">{{ item.measured_at|date:"d/m/Y H:i:s" }} · {{ item.get_period_display }}</h3>
+<p>{{ item.systolic }}/{{ item.diastolic }} mmHg · {{ item.heart_rate }} bpm · Pressão de pulso {{ item.pulse_pressure }} mmHg · PAM estimada {{ item.estimated_mean|floatformat:2 }} mmHg</p>
+{% if item.needs_review %}<p><strong>Confira a ordem e os valores de PAS e PAD.</strong></p>{% endif %}
+<p>Braço {{ item.get_arm_display|lower }} · {{ item.get_position_display }} · {{ item.get_condition_display }} · {{ item.get_source_display }}{% for symptom in item.symptoms.all %} · {{ symptom.name }}{% endfor %}</p>
+<a href="{% url 'pressure-correct' item.pk %}">Corrigir medição</a></article>{% empty %}Sem registros.{% endfor %}
+{% if records.has_previous %}<a href="?period={{ period }}&amp;page={{ records.previous_page_number }}#records">Anterior</a>{% endif %}
+{% if records.has_next %}<a href="?period={{ period }}&amp;page={{ records.next_page_number }}#records">Próxima</a>{% endif %}
+</section>
+{% endblock %}

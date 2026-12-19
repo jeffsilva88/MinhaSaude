@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.venv/
+.python/
+.uv-cache/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+*.pem
+*.key
+*.dump
+*.sql
+media/
+backups/
+*.zip

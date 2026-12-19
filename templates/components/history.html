@@ -1,0 +1,21 @@
+<form method="get" class="filter">
+<label for="period">Período</label>
+<select name="period" id="period"><option value="">Todo o histórico</option>
+<option value="7" {% if days == 7 %}selected{% endif %}>Últimos 7 dias</option>
+<option value="30" {% if days == 30 %}selected{% endif %}>Últimos 30 dias</option>
+<option value="90" {% if days == 90 %}selected{% endif %}>Últimos 90 dias</option></select>
+<button class="primary">Filtrar</button></form>
+{% for event in events %}
+<article class="box">
+<h2>{{ event.reason }}</h2><p class="muted">{{ event.time|date:"d/m/Y H:i:s" }} UTC · Registro do titular</p>
+<div class="table-responsive" role="region" tabindex="0" aria-label="Alterações">
+<table class="table"><thead><tr><th>Campo</th><th>Antes</th><th>Depois</th></tr></thead>
+<tbody>{% for label,old,new in event.changes %}<tr><th scope="row">{{ label }}</th><td>{{ old }}</td><td>{{ new }}</td></tr>{% endfor %}</tbody></table></div>
+</article>
+{% empty %}<p class="box">Nenhum registro neste período.</p>{% endfor %}
+{% if events.has_other_pages %}
+<nav class="filter" aria-label="Paginação">
+{% if events.has_previous %}<a href="?period={{ days|default:'' }}&amp;page={{ events.previous_page_number }}">Anterior</a>{% endif %}
+Página {{ events.number }} de {{ events.paginator.num_pages }}
+{% if events.has_next %}<a href="?period={{ days|default:'' }}&amp;page={{ events.next_page_number }}">Próxima</a>{% endif %}
+</nav>{% endif %}

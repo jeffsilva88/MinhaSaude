@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+<h1>Peso e medidas</h1><a class="primary" href="{% url 'metric-new' 'weight' %}"><i data-lucide="plus"></i>Nova pesagem</a>
+</div>
+<p class="muted">Registros manuais · {{ zone }}{% if latest %} · Última pesagem em {{ latest.measured_at|date:"d/m/Y H:i:s" }}{% endif %}</p>
+<div class="tiles">
+<section class="box"><h2>Peso atual</h2><strong class="fs-3">{{ current|floatformat:"-3"|default:"—" }}</strong> kg<br>Inicial {{ initial|floatformat:"-3" }} kg</section>
+<section class="box"><h2>Variação desde o início</h2><strong class="fs-3">{{ delta|floatformat:"-3"|default:"—" }}</strong> kg<br>{{ percent|floatformat:2|default:"—" }} %</section>
+<section class="box"><h2>IMC atual</h2><strong class="fs-3">{{ bmi|floatformat:2|default:"—" }}</strong> kg/m²<br>Sem classificação clínica</section>
+</div>
+<div class="tiles">
+<section class="box"><h2>Objetivo de peso</h2>
+<p>{{ target|floatformat:"-3"|default:"—" }} kg · Progresso {% if progress != None %}{{ progress|floatformat:1 }}%{% else %}indisponível{% endif %}</p>
+{% if progress != None %}<progress class="w-100" aria-label="Progresso da meta" max="100" value="{{ bar|floatformat:'2u' }}"></progress>{% endif %}
+<details><summary>Histórico de metas</summary>{% for goal in goals %}<p>{{ goal.start_date|date:"d/m/Y" }} · {{ goal.starting_weight|floatformat:"-3" }} → {{ goal.target_weight|floatformat:"-3" }} kg</p>{% endfor %}</details>
+</section>
+<section class="box"><h2>Frequência nesta semana</h2>
+<p>{{ week_count }} dias com pesagem{% if schedule %} · Meta de {{ schedule.target_days_per_week }} dias{% endif %}</p>
+<a href="{% url 'metric-new' 'schedule' %}">Definir frequência semanal</a></section>
+</div>
+<section class="box">
+<h2>Evolução do peso</h2>
+<form class="filter" method="get"><input type="hidden" name="kind" value="{{ kind }}"><label for="days">Período</label>
+<select name="days" id="days">
+<option value="7" {% if days == 7 %}selected{% endif %}>Últimos 7 dias</option>
+<option value="30" {% if days == 30 %}selected{% endif %}>Últimos 30 dias</option>
+<option value="90" {% if days == 90 %}selected{% endif %}>Últimos 90 dias</option>
+<option value="365" {% if days == 365 %}selected{% endif %}>Últimos 365 dias</option></select><button class="primary">Filtrar</button></form>
+{% if observed %}
+<p>Mínimo {{ minimum|floatformat:"-3" }} kg · Média {{ mean|floatformat:2 }} kg · Máximo {{ maximum|floatformat:"-3" }} kg · {{ observed }} dias com registro</p>
+<p class="muted">Última pesagem de cada dia. A média móvel considera apenas os dias registrados nos 7 dias terminados em cada data.</p>
+<div class="weight-chart"><canvas id="evolution" role="img" aria-label="Evolução do peso em kg nos últimos {{ days }} dias. Dados na tabela a seguir."></canvas></div>
+{{ rows|json_script:"weights" }}
+<script src="{% static 'vendor/chart.umd.min.js' %}" defer></script><script src="{% static 'weight.js' %}" defer></script>
+<details><summary>Tabela diária de peso e média móvel</summary>
+<table class="table" style="min-width:0"><thead><tr><th>Dia</th><th>Peso (kg)</th><th>Média (kg)</th></tr></thead><tbody>
+{% for row in rows reversed %}<tr><th scope="row">{{ row.date|date:"d/m/Y" }}</th><td>{{ row.weight|floatformat:"-3"|default:"—" }}</td><td>{{ row.moving|floatformat:2|default:"—" }}</td></tr>{% endfor %}
+</tbody></table></details>
+{% else %}<p>Nenhuma pesagem neste período.</p>{% endif %}
+</section>
+<section class="box"><h2>Comparações de peso</h2><p class="muted">Médias diárias do período atual até hoje e do período anterior completo. Semanas começam na segunda-feira.</p>
+<div class="table-responsive" tabindex="0" role="region" aria-label="Comparações">
+<table class="table"><thead><tr><th>Período</th><th>Atual (kg)</th><th>Anterior (kg)</th><th>Variação (kg)</th></tr></thead>
+<tbody>{% for label,now,previous,change in comparisons %}<tr><th scope="row">{{ label }}</th><td>{{ now|floatformat:2|default:"—" }}</td><td>{{ previous|floatformat:2|default:"—" }}</td><td>{{ change|floatformat:2|default:"—" }}</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="box" id="records"><h2>Todos os registros</h2>
+<nav class="filter" aria-label="Tipo de registro">
+<a href="?kind=weight&amp;days={{ days }}#records" {% if kind == 'weight' %}aria-current="page"{% endif %}>Pesagens</a>
+<a href="?kind=measurements&amp;days={{ days }}#records" {% if kind == 'measurements' %}aria-current="page"{% endif %}>Medidas</a>
+<a href="?kind=composition&amp;days={{ days }}#records" {% if kind == 'composition' %}aria-current="page"{% endif %}>Composição</a></nav>
+<a class="primary mb-3" href="{% url 'metric-new' kind %}">{% if kind == 'weight' %}Registrar peso{% elif kind == 'measurements' %}Registrar medidas{% else %}Registrar composição{% endif %}</a>
+{% for item in records %}<article class="border-top py-3"><h3 class="fs-6">{{ item.measured_at|date:"d/m/Y H:i:s" }}</h3>
+{% for name,value in item.details %}<div>{{ name }} · {{ value }}</div>{% endfor %}
+<a href="{% url 'metric-correct' kind item.pk %}">Corrigir registro</a></article>
+{% empty %}<p>Nenhum registro desta categoria.</p>{% endfor %}
+{% if records.has_previous %}<a href="?kind={{ kind }}&amp;days={{ days }}&amp;page={{ records.previous_page_number }}#records">Anterior</a>{% endif %}
+{% if records.has_next %}<a href="?kind={{ kind }}&amp;days={{ days }}&amp;page={{ records.next_page_number }}#records">Próxima</a>{% endif %}
+</section>
+{% endblock %}
